@@ -25,6 +25,7 @@ import {
 import { AdminData, EditData, ApiResponse, UpdateResponse } from "@/app/(site)/cautrucdata";
 import { getRoleDisplayName } from "./utils/role";
 import { getAvatarSrc } from "../../utils/avatarUtils";
+import { isSkipAuthMode, createMockUser } from "../../utils/skipAuthUtils";
 
 const AdminProfile = () => {
   const { isDarkMode } = useAppContext();
@@ -202,6 +203,26 @@ const AdminProfile = () => {
   const fetchCurrentUserData = useCallback(async () => {
     setIsLoading(true);
     try {
+      // Kiểm tra xem có bỏ qua authentication không
+      if (isSkipAuthMode()) {
+        const mockUser = createMockUser();
+        const mockAdminData: AdminData = {
+          _id: mockUser.userId,
+          username: mockUser.username,
+          email: 'figma@example.com',
+          role: mockUser.role.toString(),
+          fullName: 'Figma User',
+          avatar: '/images/avatar-default.png',
+        };
+        setAdminData(mockAdminData);
+        setEditData({
+          ...mockAdminData,
+          password: '',
+        });
+        setIsLoading(false);
+        return;
+      }
+
       const token = getFromLocalStorage("token");
       if (!token) throw new Error("Không tìm thấy mã thông báo xác thực");
 

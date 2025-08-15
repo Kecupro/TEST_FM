@@ -5,6 +5,7 @@ import { useRouter, useParams } from "next/navigation";
 import { useAppContext } from '../../../../context/AppContext';
 import { ToastContainer, toast } from "react-toastify";
 import styles from "../../../assets/css/add.module.css";
+import { isSkipAuthMode } from "../../../../utils/skipAuthUtils";
 import { IUser } from '@/app/(site)/cautrucdata';
 const EditUser = () => {
   const router = useRouter();
@@ -121,6 +122,24 @@ const EditUser = () => {
 
   useEffect(() => {
     const fetchCurrentUser = async () => {
+      // Kiểm tra xem có bỏ qua authentication không
+      if (isSkipAuthMode()) {
+        const mockUser: IUser = {
+          _id: 'mock-user-id',
+          username: 'figma-user',
+          email: 'figma@example.com',
+          fullName: 'Figma User',
+          role: 2,
+          account_status: 1,
+          avatar: '/images/avatar-default.png',
+          addresses: [],
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        };
+        setCurrentUser(mockUser);
+        return;
+      }
+
       try {
         const token = localStorage.getItem("token");
         if (!token) {

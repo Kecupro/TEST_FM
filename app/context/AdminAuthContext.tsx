@@ -39,6 +39,25 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
+    // Kiểm tra xem có bỏ qua authentication không
+    const skipAuth = typeof window !== 'undefined' && window.location.search.includes('skipAuth=true');
+    
+    if (skipAuth) {
+      // Tạo user giả để bỏ qua authentication
+      const mockUser: AdminUser = {
+        _id: 'mock-user-id',
+        username: 'figma-user',
+        email: 'figma@example.com',
+        role: 2, // Super admin role
+        fullName: 'Figma User',
+        avatar: undefined
+      };
+      setUser(mockUser);
+      setIsAuthorized(true);
+      setIsLoading(false);
+      return;
+    }
+
     const token = localStorage.getItem('token');
     const userData = localStorage.getItem('user');
     
@@ -169,6 +188,19 @@ export function AdminAuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
+    // Kiểm tra xem có đang ở chế độ skipAuth không
+    const skipAuth = typeof window !== 'undefined' && window.location.search.includes('skipAuth=true');
+    
+    if (skipAuth) {
+      // Nếu đang ở chế độ skipAuth, chỉ xóa URL parameter
+      const url = new URL(window.location.href);
+      url.searchParams.delete('skipAuth');
+      window.history.replaceState({}, '', url.toString());
+      // Reload trang để tắt chế độ skipAuth
+      window.location.reload();
+      return;
+    }
+    
     clearAuthData();
     setUser(null);
     setIsAuthorized(false);

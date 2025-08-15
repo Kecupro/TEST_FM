@@ -32,6 +32,10 @@ function LayoutWithSidebarAndHeader({ children }: { children: React.ReactNode })
     toggleDarkMode,
   } = useAppContext();
 
+  // Biến để bỏ qua authentication khi cần thiết (cho việc render Figma)
+  // Có thể bỏ qua bằng cách thêm ?skipAuth=true vào URL
+  const skipAuth = typeof window !== 'undefined' && window.location.search.includes('skipAuth=true');
+
   const [openCategoriesMenu, setOpenCategoriesMenu] = useState(false);
   const [openCategoriesBlogMenu, setOpenCategoriesBlogMenu] = useState(false);
   const [openProductMenu, setOpenProductMenu] = useState(false);
@@ -94,7 +98,7 @@ function LayoutWithSidebarAndHeader({ children }: { children: React.ReactNode })
   }
   }, [isDarkMode]);
 
-  if (isLoading) {
+  if (isLoading && !skipAuth) {
     return (
       <div className="d-flex justify-content-center align-items-center" style={{ height: '100vh' }}>
         <div className="spinner-border text-primary" role="status">
@@ -104,7 +108,7 @@ function LayoutWithSidebarAndHeader({ children }: { children: React.ReactNode })
     );
   }
 
-  if (!isAuthorized) {
+  if (!isAuthorized && !skipAuth) {
     return (
       <div className="d-flex justify-content-center align-items-center" style={{ height: '100vh' }}>
         <div className="text-center">

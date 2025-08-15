@@ -17,6 +17,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { IUser } from "@/app/(site)/cautrucdata";
 import { CurrentUser, APIResponse } from "@/app/(site)/cautrucdata";
+import { isSkipAuthMode, createMockUser } from "../../utils/skipAuthUtils";
 const UsersPage = () => {
   const { isDarkMode } = useAppContext();
   const [users, setUsers] = useState<IUser[]>([]);
@@ -113,6 +114,14 @@ const UsersPage = () => {
 
   useEffect(() => {
     const checkUserRole = async () => {
+      // Kiểm tra xem có bỏ qua authentication không
+      if (isSkipAuthMode()) {
+        const mockUser = createMockUser();
+        setCurrentUser(mockUser);
+        setRoleCheckLoading(false);
+        return;
+      }
+
       try {
         const token = getAuthToken();
         if (!token) {

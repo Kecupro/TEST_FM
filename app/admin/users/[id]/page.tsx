@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback  } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { useAppContext } from '../../../context/AppContext';
+import { isSkipAuthMode } from '../../../utils/skipAuthUtils';
 import styles from '../../assets/css/detail.module.css';
 import Image from 'next/image';
 import { IUser } from '@/app/(site)/cautrucdata';
@@ -59,6 +60,15 @@ const UserDetailPage = () => {
   }, [id]);
 
   const checkUserRole = useCallback(async () => {
+  // Kiểm tra xem có bỏ qua authentication không
+  if (isSkipAuthMode()) {
+    setCurrentUserRole(2); // Super admin role
+    setHasPermission(true);
+    await fetchUserDetail();
+    setLoading(false);
+    return;
+  }
+
   try {
     const token = localStorage.getItem('token');
     if (!token) throw new Error('Token không tồn tại');
